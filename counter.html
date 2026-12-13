@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05081c">
+<title>访客计数 · 圣诞祝福</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;height:100%;overflow:hidden;}
+  body{
+    background:radial-gradient(ellipse at 50% 18%,#22306b 0%,#10173c 42%,#060a20 78%,#03050f 100%);
+    font-family:-apple-system,"PingFang SC","Segoe UI",Roboto,sans-serif;
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    touch-action:manipulation;user-select:none;position:relative;
+  }
+  #sky{position:absolute;inset:0;width:100%;height:100%;z-index:0;}
+  .card{
+    position:relative;z-index:2;text-align:center;padding:2rem 1.5rem;
+  }
+  .snow-line{font-size:2rem;letter-spacing:.3em;margin-bottom:1.2rem;animation:float 3s ease-in-out infinite;}
+  .label{
+    font-size:1rem;letter-spacing:.35em;text-indent:.35em;color:var(--gold,#ffd76a);
+    text-shadow:0 0 16px rgba(255,215,106,.6);margin-bottom:.6rem;
+  }
+  .count{
+    font-size:clamp(4rem,22vw,8rem);font-weight:900;line-height:1;
+    background:linear-gradient(120deg,#fff,#ffe9a8 30%,#ff4d5e 55%,#fff 70%,#37d67a 100%);
+    background-size:250% auto;-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    filter:drop-shadow(0 0 22px rgba(255,215,106,.45));
+    animation:shine 5s linear infinite,pop .7s cubic-bezier(.2,1.5,.4,1);
+  }
+  .desc{margin-top:1rem;font-size:.9rem;color:#cfe0ff;letter-spacing:.05em;line-height:1.8;}
+  .desc b{color:var(--gold,#ffd76a);}
+  .back{
+    display:inline-block;margin-top:1.6rem;padding:.6rem 1.4rem;
+    border:1px solid rgba(255,215,106,.5);border-radius:999px;
+    color:#ffd76a;font-size:.85rem;text-decoration:none;
+    transition:background .25s,transform .25s;
+  }
+  .back:active{transform:scale(.95);background:rgba(255,215,106,.12);}
+  @keyframes shine{to{background-position:250% center;}}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+  @keyframes pop{0%{transform:scale(.4);opacity:0;}100%{transform:scale(1);opacity:1;}}
+</style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <div class="card">
+    <div class="snow-line">❄ 🎄 ❄</div>
+    <div class="label">已有访客</div>
+    <div class="count" id="count">—</div>
+    <div class="desc">每一位到来，都为这个圣诞<br>点亮一束 <b>星光</b></div>
+    <a class="back" href="./index.html">← 返回圣诞祝福</a>
+  </div>
+
+<script>
+(function(){
+  // ---- 背景飘雪 ----
+  const canvas=document.getElementById('sky');
+  const ctx=canvas.getContext('2d');
+  let W,H,dpr;
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    W=innerWidth;H=innerHeight;
+    canvas.width=W*dpr;canvas.height=H*dpr;
+    canvas.style.width=W+'px';canvas.style.height=H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resize();addEventListener('resize',resize);
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  const flakes=[];
+  const n=Math.min(70,Math.floor(W*H/12000));
+  for(let i=0;i<n;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:rand(1,3),vy:rand(.4,1.2),sway:rand(.3,1),p:Math.random()*6.28});
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    for(const f of flakes){
+      f.y+=f.vy;f.p+=.02;
+      ctx.globalAlpha=.8;ctx.fillStyle='#fff';
+      ctx.beginPath();ctx.arc(f.x+Math.sin(f.p)*f.sway,f.y,f.r,0,6.28);ctx.fill();
+      if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}
+    }
+    ctx.globalAlpha=1;requestAnimationFrame(loop);
+  }
+  loop();
+
+  // ---- 访客计数：visitorbadge.io 永久保存 ----
+  // 每次加载此页，接口计数 +1；从返回的 SVG 中解析出数字显示。
+  const API='https://api.visitorbadge.io/api/visitors?path=tangshan-yaoyao%2Fchristmas-wish&countColor=%23ff6b6b&labelColor=%230d1436';
+  const el=document.getElementById('count');
+  fetch(API,{cache:'no-store'})
+    .then(r=>r.text())
+    .then(svg=>{
+      // SVG 形如 aria-label="VISITORS: 12" / <title>VISITORS: 12</title>
+      const m=svg.match(/VISITORS:\s*(\d+)/i);
+      if(m){ el.textContent=m[1]; el.style.animation='none'; void el.offsetWidth; el.style.animation=''; }
+      else el.textContent='✦';
+    })
+    .catch(()=>{ el.textContent='✦'; });
+})();
+</script>
+</body>
+</html>
