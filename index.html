@@ -435,7 +435,6 @@
   egg.addEventListener('pointerdown',()=>egg.classList.remove('show'));
 
   /* ============ 访客计数：visitorbadge.io 永久保存 ============ */
-  // 每次进入/刷新页面，接口计数 +1，并解析 SVG 显示数字。
   const visitorAPI='https://api.visitorbadge.io/api/visitors?path=tangshan-yaoyao%2Fchristmas-wish&countColor=%23ffd76a&labelColor=%230d1436';
   const visitorEl=document.getElementById('visitorCount');
   fetch(visitorAPI,{cache:'no-store'})
